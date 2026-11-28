@@ -2,7 +2,7 @@ export const company = {
   name: '上海卫红实业有限公司',
   brandName: '上海卫红',
   englishName: 'Shanghai Weihong Industrial Co., Ltd',
-  headline: ['高阶 PCB 设计', 'EDA 工程服务'],
+  headline: ['PCB设计－生产－SMT服务'],
   summary: '承接高密度 PCB 设计与 DDR、PDN 仿真，提供工程师驻场，并协助完成制板与 SMT 贴片交付。',
   heroImage: '/images/pcb-hero.jpg',
   reception: {
@@ -34,6 +34,7 @@ export const company = {
   founder: {
     name: '李卫国',
     role: '创始人',
+    photo: { src: '/images/founder-liweiguo.jpg', width: 1280, height: 1920, alt: '上海卫红创始人李卫国' },
     credentials: ['上海交通大学研究生', '集成电路专业高级工程师'],
     highlights: ['二十余年 EDA 从业经验', '精通高通 / MTK 平台', '清华大学出版社合作著作'],
     paragraphs: [
@@ -71,7 +72,7 @@ export const company = {
       { icon: 'circuit', title: '高阶 PCB 设计', description: '使用 Cadence 和 PADS 开展高密度互连（HDI）板设计，熟悉高通、MTK 和展讯平台的叠层与布局布线要求。' },
       { icon: 'chip', title: 'DDR 与 PDN 仿真', description: '按项目需求使用 ADS、Sigrity 等工具，评估 DDR 信号完整性和电源分配网络（PDN）。' },
       { icon: 'users', title: '工程师驻场', description: '按项目或服务周期派驻工程师，在客户现场与研发团队配合完成设计。' },
-      { icon: 'layers', title: '制板与 SMT 交付', description: '整理制板与贴片文件，配合板厂完成工程问题确认（EQ），并与贴片厂沟通生产要求。' },
+      { icon: 'layers', title: '制板与 SMT 交付', description: '整理制板与贴片文件，配合板厂完成工程问题确认（EQ），并采购物料，完成SMT。' },
     ],
     cooperation: [
       { icon: 'file', title: '项目外包', description: '可外发设计资料时，由卫红团队按确认的项目范围承接设计，并按需求配合仿真与生产文件交付。' },

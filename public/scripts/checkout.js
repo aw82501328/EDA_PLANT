@@ -49,6 +49,11 @@ function summary(items, total, action = '') {
   </aside>`;
 }
 
+export function cartUnavailable(main) {
+  pageFrame(main, '购物车暂未开放', [['硬件商城', '/shop/'], ['购物车']],
+    '<a class="button button-primary" href="/shop/">返回商城</a>');
+}
+
 export function cart(main, refreshCount) {
   const state = readState();
   const items = cartItems(state.cart);
@@ -160,7 +165,7 @@ export function order(main) {
 export function orders(main) {
   const { orders: history } = readState();
   if (!history.length) {
-    pageFrame(main, '我的订单', [['我的订单']], emptyState('还没有订单', '在商城提交订单后，可以在这里查看全部订单记录。', shopLink));
+    pageFrame(main, '我的订单', [['我的订单']], emptyState('还没有订单', '此处展示当前浏览器中保存的订单记录。', shopLink));
     return;
   }
   const entries = history.map((entry) => {

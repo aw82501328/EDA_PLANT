@@ -102,7 +102,7 @@
 }
 .training-packaging { align-items: center; margin-top: 16px; }
 .training-packaging .editorial-figure img { aspect-ratio: 1.8; object-fit: cover; }
-.training-photos-section { width: min(100%, 56rem); margin-inline: auto; }
+.training-photos-section { min-width: 0; }
 
 .training-book {
   gap: 0;

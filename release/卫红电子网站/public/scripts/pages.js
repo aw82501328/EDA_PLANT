@@ -1,4 +1,5 @@
 import { company } from '../data/company.js';
+import { cartEnabled } from '../data/commerce.js';
 import { customerProductGroups } from '../data/customer-products.js';
 import { categories, products, productsBySku } from '../data/catalog.js';
 import { articles } from '../data/articles.js';
@@ -6,6 +7,7 @@ import { training as trainingData } from '../data/training.js';
 import { bindPurchaseForms, buyPanel, productFacts, productRow } from './catalog-ui.js';
 import { bindFacetPanel, chipsBarHTML, computeShopView, facetPanelHTML, shopUrl, sortBarHTML } from './facets.js';
 import { bindDatasheets, datasheetButton } from './datasheet.js';
+import { bindEdaQuote, edaQuotePanel } from './eda-quote.js';
 import { bindTrainingCarousel, trainingCarousel } from './training-carousel.js';
 import {
   articleCard, breadcrumbs, categoryName, categoryUrl, emptyState, escapeHtml as html,
@@ -92,7 +94,7 @@ export function home(main) {
         <h1>${company.headline.map((line) => `<span>${html(line)}</span>`).join('')}</h1>
         <p class="hero-summary">${html(company.summary)}</p>
         <div class="button-row">
-          <a class="button button-primary" href="/services/">了解工程服务 ${icon('arrow')}</a>
+          <a class="button button-primary" href="/services/">了解集成电路工程服务 ${icon('arrow')}</a>
           <a class="button button-ghost-light" href="/shop/">浏览商城 ${icon('cart')}</a>
         </div>
       </div>
@@ -100,22 +102,14 @@ export function home(main) {
     <section class="home-section home-engineering">
       <div class="wrap">
         ${sectionHeading(html(engineering.title), linkArrow('查看服务与案例', '/services/'))}
-        <p class="home-engineering-summary">${html(engineering.homeSummary)}</p>
+        <p class="home-section-summary">${html(engineering.homeSummary)}</p>
         ${focusGrid(engineering.capabilities)}
       </div>
     </section>
     <section class="home-section home-training">
       <div class="wrap">
-        <div class="home-training-feature">
-          ${trainingCarousel(trainingData.photos)}
-          <div>
-            <h2>EDA 设计培训</h2>
-            <p class="page-intro">${html(trainingData.homeSummary)}</p>
-            <div class="button-row">
-              <a class="button button-secondary" href="/training/#training-courses">查看培训方向 ${icon('arrow')}</a>
-            </div>
-          </div>
-        </div>
+        ${sectionHeading('EDA 设计培训', linkArrow('查看培训方向', '/training/#training-courses'))}
+        <p class="home-section-summary">${html(trainingData.homeSummary)}</p>
         ${focusGrid(trainingData.courses)}
       </div>
     </section>
@@ -131,7 +125,6 @@ export function home(main) {
         ${productGrid(products.slice(0, 4))}
       </div>
     </section>`;
-  bindTrainingCarousel(main);
 }
 
 export function about(main) {
@@ -144,7 +137,7 @@ export function about(main) {
         <h1>${html(company.name)}</h1>
         <p class="page-intro">${html(company.introduction)}</p>
         <div class="button-row">
-          <a class="button button-primary" href="/services/">了解工程服务 ${icon('arrow')}</a>
+          <a class="button button-primary" href="/services/">了解集成电路工程服务 ${icon('arrow')}</a>
           <a class="button button-secondary" href="/services/#projects">查看代表项目</a>
         </div>
       </div>
@@ -154,7 +147,9 @@ export function about(main) {
       ${sectionHeading('创始人介绍')}
       <div class="founder-card">
         <div class="founder-identity">
-          <span class="founder-avatar">${icon('users')}</span>
+          ${founder.photo
+            ? `<img class="founder-photo" src="${founder.photo.src}" alt="${html(founder.photo.alt)}" width="${founder.photo.width}" height="${founder.photo.height}" loading="lazy">`
+            : `<span class="founder-avatar">${icon('users')}</span>`}
           <h3>${html(founder.name)}</h3>
           <p class="founder-role">${html(founder.role)}</p>
           <ul class="founder-credentials" role="list">${founder.credentials.map((item) => `<li>${html(item)}</li>`).join('')}</ul>
@@ -204,6 +199,7 @@ export function services(main) {
         <p class="hero-summary">${html(engineering.summary)}</p>
         <div class="button-row">
           <a class="button button-primary" href="#service-contact">工程咨询 ${icon('arrow')}</a>
+          <a class="button button-ghost-light" href="#quote">在线报价</a>
           <a class="button button-ghost-light" href="#projects">查看代表项目</a>
           <a class="button button-ghost-light" href="#customer-products">客户产品展示</a>
         </div>
@@ -218,6 +214,11 @@ export function services(main) {
       <section aria-labelledby="cooperation">
         <div class="section-heading"><h2 id="cooperation" tabindex="-1">合作方式</h2></div>
         <div class="cooperation-grid">${engineering.cooperation.map(focusCard).join('')}</div>
+      </section>
+      <section aria-labelledby="quote">
+        <div class="section-heading"><h2 id="quote" tabindex="-1">设计报价估算</h2></div>
+        <p class="quote-intro">输入板子的层数、阶数、pin 数和期望交付天数,在线估算 PCB LAYOUT 设计费用(不含建库和摆件),仅供初步参考。</p>
+        ${edaQuotePanel()}
       </section>
       <section class="service-delivery" aria-labelledby="delivery">
         <div>
@@ -256,6 +257,7 @@ export function services(main) {
         ${contactDetails(contact)}
       </section>
     </div>`;
+  bindEdaQuote(main);
 }
 
 export function training(main) {
@@ -373,7 +375,7 @@ export function training(main) {
         ${contactDetails(contact)}
       </section>
     </div>`;
-  bindTrainingCarousel(main);
+  bindTrainingCarousel(main, photos);
 }
 
 export function learn(main) {
@@ -442,7 +444,7 @@ export function shop(main, refreshCount) {
           <p class="page-hero-summary">浏览开发板、功能模块、元器件和研发工具。</p>
           <div class="button-row">
             <a class="button button-primary" href="#shop-catalog">浏览商品 ${icon('arrow')}</a>
-            <a class="button button-ghost-light" href="/cart/">查看购物车 ${icon('cart')}</a>
+            ${cartEnabled ? `<a class="button button-ghost-light" href="/cart/">查看购物车 ${icon('cart')}</a>` : ''}
           </div>
         </div>
       </div>
@@ -479,6 +481,7 @@ export function product(main, refreshCount) {
   }
   document.title = `${item.name} · ${company.name}`;
   const related = articles.filter((entry) => entry.related.includes(item.sku));
+  const actions = datasheetButton(item) + (cartEnabled ? linkArrow('查看购物车', '/cart/') : '');
   main.innerHTML = `<div class="wrap inner-page">
     ${breadcrumbs([['硬件商城', '/shop/'], [categoryName(item.category), categoryUrl(item.category)], [item.name]])}
     <section class="product-detail">
@@ -489,7 +492,7 @@ export function product(main, refreshCount) {
         <p class="sku">${html(item.model ?? item.sku)}</p>
         <p>${html(item.description)}</p>
         ${buyPanel(item)}
-        <div class="detail-actions">${datasheetButton(item)}${linkArrow('查看购物车', '/cart/')}</div>
+        ${actions ? `<div class="detail-actions">${actions}</div>` : ''}
       </div>
     </section>
     <section class="related-section" aria-labelledby="spec-title">

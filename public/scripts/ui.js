@@ -1,4 +1,5 @@
 import { company } from '../data/company.js';
+import { cartEnabled } from '../data/commerce.js';
 import { categories } from '../data/catalog.js';
 import { MICROS_PER_YUAN, quoteProduct } from './pricing.js';
 
@@ -76,7 +77,7 @@ export function header(page) {
     <div class="header-actions">
       ${searchForm({ compact: true })}
       <a class="header-orders" href="/orders/" aria-label="我的订单"><span class="icon-wrap">${icon('file')}</span><span class="orders-label">我的订单</span></a>
-      <a class="header-cart" href="/cart/" aria-label="购物车"><span class="icon-wrap">${icon('cart')}</span><span class="cart-label">购物车</span><span id="cart-count" class="cart-count">0</span></a>
+      ${cartEnabled ? `<a class="header-cart" href="/cart/" aria-label="购物车"><span class="icon-wrap">${icon('cart')}</span><span class="cart-label">购物车</span><span id="cart-count" class="cart-count">0</span></a>` : ''}
       <button id="restart-service" class="header-restart" type="button" aria-label="重启服务" title="重启服务">${icon('restart')}</button>
     </div>
   </div>`;
@@ -87,7 +88,7 @@ export function footer() {
     <div>${brand()}<p>PCB 设计、EDA 培训与硬件商城一站式服务。</p></div>
     <nav aria-label="页脚导航">
       ${navigation.slice(1).map(([, url, label]) => `<a href="${url}">${label}</a>`).join('')}
-      <a href="/cart/">购物车</a>
+      ${cartEnabled ? '<a href="/cart/">购物车</a>' : ''}
       <a href="/orders/">我的订单</a>
     </nav>
   </div>`;

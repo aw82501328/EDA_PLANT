@@ -1,3 +1,4 @@
+import { cartEnabled } from '../data/commerce.js';
 import { priceTiers, quoteProduct } from './pricing.js';
 import { changeQuantity } from './store.js';
 import { datasheetButton } from './datasheet.js';
@@ -32,8 +33,8 @@ export function buyPanel(product) {
       <p class="purchase-stock">库存 <strong>${quantityLabel.format(product.stock)}</strong> 件</p>
       <label class="purchase-quantity">数量 <input name="quantity" type="number" min="1" step="1" max="${product.stock}" value="1" required></label>
       <p class="purchase-total"><span>小计</span> <output class="price" name="subtotal">${money(quote.lineTotalCents)}</output></p>
-      <button class="button button-primary button-block" type="submit">${icon('cart')} 加入购物车</button>
-      ${tiered ? '<p class="purchase-note">购物车按合并数量计价。</p>' : ''}
+      ${cartEnabled ? `<button class="button button-primary button-block" type="submit">${icon('cart')} 加入购物车</button>` : ''}
+      ${cartEnabled && tiered ? '<p class="purchase-note">购物车按合并数量计价。</p>' : ''}
       <p class="feedback" role="status"></p>
     </form>
   </div>`;
@@ -74,7 +75,7 @@ export function bindPurchaseForms(main, products, refreshCount) {
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (submit.disabled || !quantity.validity.valid) return;
+      if (!cartEnabled || submit.disabled || !quantity.validity.valid) return;
       const units = quantity.valueAsNumber;
       submit.disabled = true;
       try {

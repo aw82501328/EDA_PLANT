@@ -1,4 +1,5 @@
 import { productsBySku } from '../data/catalog.js';
+import { cartEnabled } from '../data/commerce.js';
 import { quoteProduct } from './pricing.js';
 
 export const storageKey = 'eda-plant:v1';
@@ -51,6 +52,7 @@ export function totalOf(items) {
 }
 
 async function updateState(update) {
+  if (!cartEnabled) throw new Error('购物车暂未开放');
   const commit = () => {
     const state = readState();
     update(state);

@@ -1,6 +1,7 @@
 import { company } from '../data/company.js';
+import { cartEnabled } from '../data/commerce.js';
 import * as pages from './pages.js';
-import { cart, checkout, order, orders } from './checkout.js';
+import { cart, cartUnavailable, checkout, order, orders } from './checkout.js';
 import { readState, storageKey } from './store.js';
 import { emptyState, footer, header } from './ui.js';
 
@@ -12,6 +13,7 @@ document.querySelector('#site-footer').innerHTML = footer();
 
 const count = document.querySelector('#cart-count');
 function refreshCount(state) {
+  if (!count) return;
   try {
     const quantity = Object.values((state ?? readState()).cart).reduce((total, units) => total + units, 0);
     count.textContent = quantity;
@@ -22,7 +24,10 @@ function refreshCount(state) {
 }
 
 const restartButton = document.querySelector('#restart-service');
-restartButton?.addEventListener('click', async () => {
+const localRuntime = ['localhost', '127.0.0.1'].includes(location.hostname);
+if (!localRuntime) {
+  restartButton?.remove(); // 线上环境没有 /__restart 接口，按钮默认不发请求
+} else restartButton?.addEventListener('click', async () => {
   restartButton.disabled = true;
   restartButton.classList.add('is-busy');
   try { await fetch('/__restart', { method: 'POST' }); } catch { /* 服务器即将退出，连接中断属预期 */ }
@@ -41,7 +46,12 @@ restartButton?.addEventListener('click', async () => {
   setTimeout(poll, 600);
 });
 
-const commercePages = { cart, checkout, order, orders };
+const commercePages = {
+  cart: cartEnabled ? cart : cartUnavailable,
+  checkout: cartEnabled ? checkout : cartUnavailable,
+  order,
+  orders,
+};
 function render() {
   refreshCount();
   if (commercePages[page]) {
